@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101b32">
+<meta name="theme-color" content="#0b3f8f">
 <title>NILE SPORT | ملابس رياضية في القاهرة</title>
 <meta name="description" content="NILE SPORT: ملابس ومنتجات رياضية بجودة وأناقة. اطلب مباشرة عبر الواتساب.">
 <meta property="og:type" content="website">
@@ -18,15 +18,15 @@
 
 <style>
 :root{
---navy:#101b32;
---navy2:#1b2c49;
+--navy:#0b3f8f;
+--navy2:#1763c4;
 --orange:#f47712;
 --orange2:#ff963d;
 --green:#19bd68;
---ink:#172238;
+--ink:#12294d;
 --muted:#788397;
 --line:#e8ecf2;
---bg:#f5f7fb;
+--bg:#f3f8ff;
 --shadow:0 12px 35px rgba(16,27,50,.08);
 }
 
@@ -50,7 +50,7 @@ height:48px;
 overflow:hidden;
 display:flex;
 align-items:center;
-background:linear-gradient(100deg,#101b32,#20395e,#101b32);
+background:linear-gradient(100deg,#0b3f8f,#1763c4,#0b3f8f);
 border-bottom:2px solid var(--orange);
 color:#fff;
 white-space:nowrap;
@@ -90,9 +90,9 @@ text-align:center;
 color:#fff;
 padding:38px 18px 35px;
 background:
-radial-gradient(circle at 15% 20%,#29456e 0,transparent 35%),
-radial-gradient(circle at 90% 80%,#263754 0,transparent 32%),
-linear-gradient(135deg,#0b1427,#172744);
+radial-gradient(circle at 15% 20%,#3a86e8 0,transparent 35%),
+radial-gradient(circle at 90% 80%,#1d5fb8 0,transparent 32%),
+linear-gradient(135deg,#093578,#1763c4);
 border-bottom:5px solid var(--orange)
 }
 
@@ -128,7 +128,7 @@ font-family:Arial,sans-serif;
 font-size:51px;
 line-height:1;
 color:var(--orange);
-text-shadow:4px 0 #078bc7;
+text-shadow:4px 0 #1fa3e0;
 font-style:italic
 }
 
@@ -341,9 +341,9 @@ outline:0
 }
 
 .field input:focus,.field textarea:focus,.phone-input:focus{
-border-color:#078bc7;
+border-color:#1fa3e0;
 background:#fff;
-box-shadow:0 0 0 3px #078bc71a
+box-shadow:0 0 0 3px #1fa3e01a
 }
 
 .field textarea{
@@ -373,7 +373,7 @@ transition:.18s
 }
 
 .primary{
-background:linear-gradient(100deg,#078bc7,#0877b4)
+background:linear-gradient(100deg,#1fa3e0,#0877b4)
 }
 
 .save{
@@ -391,18 +391,18 @@ text-align:right
 /* لوحة الإدارة: أزرار المنتج والرسائل */
 .admin-actions{display:none;gap:6px;flex-wrap:wrap;padding:0 12px 12px;border-top:1px dashed #e4e8ef;padding-top:10px;margin-top:2px}
 .admin-mode .admin-actions{display:flex}
-.abtn{flex:1 1 auto;min-width:48px;min-height:44px;border:0;border-radius:10px;background:#eef1f6;color:#172238;font-size:14px;font-weight:800;line-height:1}
+.abtn{flex:1 1 auto;min-width:48px;min-height:44px;border:0;border-radius:10px;background:#eef1f6;color:#12294d;font-size:14px;font-weight:800;line-height:1}
 .abtn.del{background:#fde8e8;color:#c62828}
 .abtn:disabled{opacity:.35}
 body.busy .abtn,body.busy #addProductBtn,body.busy #savePhone{pointer-events:none;opacity:.35;filter:grayscale(1)}
 .product.is-hidden .photo,.product.is-hidden .details{opacity:.45}
-.product.is-hidden:before{content:'مخفي عن الزبائن';position:absolute;z-index:2;right:50%;transform:translateX(50%);top:calc(50% - 90px);background:#172238;color:#fff;border-radius:20px;padding:5px 12px;font-size:12px;font-weight:800;white-space:nowrap}
+.product.is-hidden:before{content:'مخفي عن الزبائن';position:absolute;z-index:2;right:50%;transform:translateX(50%);top:calc(50% - 90px);background:#12294d;color:#fff;border-radius:20px;padding:5px 12px;font-size:12px;font-weight:800;white-space:nowrap}
 @media(max-width:760px){.admin-mode .products{grid-template-columns:1fr}}
 .preview-box{display:none;align-items:center;gap:12px;margin-top:6px}
 .preview-box.on{display:flex}
 .preview-box img{width:96px;height:96px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
 .ghost{width:100%;border:1.5px solid #d5dbe6;background:#fff;color:#4b5870;border-radius:11px;padding:11px;font-weight:800;font-size:14px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(30px);opacity:0;pointer-events:none;background:#172238;color:#fff;border-radius:12px;padding:12px 16px;display:flex;gap:14px;align-items:center;font-size:14px;font-weight:700;z-index:50;max-width:calc(100% - 28px);transition:.2s}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(30px);opacity:0;pointer-events:none;background:#12294d;color:#fff;border-radius:12px;padding:12px 16px;display:flex;gap:14px;align-items:center;font-size:14px;font-weight:700;z-index:50;max-width:calc(100% - 28px);transition:.2s}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
 .toast.err{background:#c62828}
 .toast button{background:transparent;border:1px solid #ffffff80;color:#fff;border-radius:8px;padding:6px 12px;font-weight:800;min-height:34px}
@@ -439,7 +439,7 @@ background:linear-gradient(110deg,#20c96b,#13ae5a)
 }
 
 .contact .call{
-background:linear-gradient(110deg,#078bc7,#0879b8)
+background:linear-gradient(110deg,#1fa3e0,#1488c4)
 }
 
 .contact .fb{background:linear-gradient(110deg,#1877f2,#0f5fd0)}
@@ -1183,5 +1183,6 @@ loadStoreData();
 
 </body>
 </html>
+
 
 
