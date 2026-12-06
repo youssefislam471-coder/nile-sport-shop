@@ -72,16 +72,16 @@ button{font-family:inherit}
 .twa span{display:none}
 
 /* ===== الهيرو ===== */
-.hero{position:relative;isolation:isolate;overflow:hidden;min-height:94svh;display:flex;flex-direction:column;justify-content:center;padding:104px clamp(18px,5vw,40px) 0;background:radial-gradient(130% 95% at 12% 0%,#14402E 0%,#0C1E17 46%,#060F0B 100%);color:#fff}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:92svh;display:flex;flex-direction:column;justify-content:flex-end;padding:118px clamp(18px,5vw,40px) 0;background:radial-gradient(130% 95% at 12% 0%,#14402E 0%,#0C1E17 46%,#060F0B 100%);color:#fff}
 .hero-art{position:absolute;inset:0;z-index:-1;will-change:transform}
 .hero-art svg{width:100%;height:100%;display:block}
-.hero-inner{width:100%;max-width:var(--maxw);margin:0 auto;padding-bottom:clamp(30px,6vw,56px)}
+.hero-inner{width:100%;max-width:var(--maxw);margin:0 auto;padding-bottom:clamp(26px,4vw,46px)}
 .kicker{display:inline-flex;align-items:center;gap:9px;margin:0 0 14px;font-size:13px;font-weight:600;letter-spacing:.4px;color:rgba(255,255,255,.72)}
 .kicker:before{content:"";width:26px;height:1px;background:linear-gradient(90deg,var(--turf-2),transparent)}
 .wordmark{font-family:var(--font-latin);font-weight:400;font-size:clamp(62px,17vw,158px);line-height:.84;letter-spacing:clamp(1px,.7vw,7px);margin:0;background:linear-gradient(178deg,#fff 34%,#BFE3CE 100%);-webkit-background-clip:text;background-clip:text;color:transparent;cursor:pointer;user-select:none}
 .display{font-family:var(--font-head);font-weight:700;font-size:clamp(26px,7.2vw,50px);line-height:1.35;margin:clamp(10px,2vw,18px) 0 0;letter-spacing:-.2px}
-.display span{color:var(--gold-2);position:relative;white-space:nowrap}
-.display span:after{content:"";position:absolute;inset-inline:0;bottom:.1em;height:.28em;background:linear-gradient(90deg,rgba(241,220,171,.28),rgba(241,220,171,.04));border-radius:4px;z-index:-1}
+.display span{color:var(--gold-2);position:relative;white-space:nowrap;padding-bottom:.08em}
+.display span:after{content:"";position:absolute;inset-inline:0;bottom:0;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,rgba(241,220,171,.85),transparent);opacity:.75}
 .sub{margin:12px 0 0;font-size:14.5px;color:rgba(255,255,255,.6);cursor:pointer}
 .hero-btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(22px,4vw,32px)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 26px;border-radius:999px;font-weight:700;font-size:15px;line-height:1;border:1px solid transparent;transition:transform .3s var(--ease),box-shadow .3s var(--ease),background .3s,color .3s;cursor:pointer}
@@ -110,6 +110,7 @@ button{font-family:inherit}
 
 /* ===== عناوين الأقسام ===== */
 .sec-head{max-width:var(--maxw);margin:0 auto;padding:0 clamp(18px,5vw,40px)}
+#admin,#products,#contact,.shop,.contact{scroll-margin-top:78px}
 .eyebrow{display:inline-flex;align-items:center;gap:10px;margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:1.4px;color:var(--turf);text-transform:uppercase}
 .eyebrow:before{content:"";width:22px;height:2px;background:var(--turf);border-radius:2px}
 .sec-head h2{font-family:var(--font-head);font-weight:700;font-size:clamp(23px,5.2vw,36px);line-height:1.35;margin:0;letter-spacing:-.3px}
@@ -439,7 +440,7 @@ html{scroll-behavior:auto}
 <a href="#contact">تواصل معنا</a>
 </div>
 </div>
-<p class="copy">© <span id="yr">2026</span> NILE SPORT — جميع الحقوق محفوظة</p>
+<p class="copy"><bdi>NILE SPORT</bdi> <span id="yr">2026</span> © — جميع الحقوق محفوظة</p>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastUndo" class="admin-hidden">تراجع</button></div>
@@ -925,6 +926,8 @@ if(el&&el.tagName==='A')el.href='https://wa.me/'+n;
 });
 const top=document.getElementById('callTop');
 if(top){top.href='tel:+'+n;top.textContent=localPhone(n);}
+const callCard=document.getElementById('call');
+if(callCard)callCard.innerHTML='<span class="ico">\u260E</span><span class="txt"><b>\u0627\u062A\u0635\u0644 \u0628\u0646\u0627</b><i>'+localPhone(n)+'</i></span>';
 const foot=document.getElementById('callFoot');
 if(foot){foot.href='tel:+'+n;foot.textContent=localPhone(n);}
 }
