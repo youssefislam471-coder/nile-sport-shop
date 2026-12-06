@@ -706,7 +706,38 @@ bottom:13px;
 left:12px
 }
 }
+
+/* LOOK 8: stadium night */
+body{background:#0a1330;color:#eef2ff;font-family:'Changa',Cairo,Tahoma,sans-serif}
+.welcome{background:#ff7a1a;color:#fff;border-bottom:0;height:38px}
+.welcome-track span strong{color:#0a1330}
+.hero{background:radial-gradient(#ffffff26 1.4px,transparent 2px) 0 0/22px 22px,radial-gradient(circle at 50% 100%,#060c22 9px,transparent 10px) 0 100%/18px 18px repeat-x,linear-gradient(180deg,#0a1330 0%,#1b3a8a 100%);color:#fff;padding:28px 14px 52px;border-bottom:4px solid #ff7a1a;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hero:before{display:block;content:"";border:0;border-radius:0;width:70%;height:150%;top:-30px;right:auto;left:-18%;background:linear-gradient(180deg,#ffe9b0aa,#ffe9b000 80%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);transform:rotate(24deg);opacity:.55}
+.hero:after{display:block;content:"";border:0;border-radius:0;width:70%;height:150%;top:-30px;bottom:auto;left:auto;right:-18%;background:linear-gradient(180deg,#ffe9b0aa,#ffe9b000 80%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);transform:rotate(-24deg);opacity:.55}
+.brandmark{width:76px;height:76px;border-color:#ff7a1a;box-shadow:0 0 22px #ff7a1a99;background:#0a1330}
+.hero .hello{font-size:22px;font-weight:800;color:#ffb066;position:relative;z-index:1;letter-spacing:.5px}
+.hero h1{font-family:'Changa',Arial,sans-serif;font-weight:800;font-size:clamp(44px,13vw,62px);line-height:1.05;letter-spacing:4px;color:#fff;text-shadow:0 0 10px #ff7a1a,0 0 26px #ff7a1a99}
+.hero p{color:#c3cdf0;font-weight:600}
+.hero .tagline{display:inline-block;border:2px solid #ff7a1a;color:#fff;border-radius:6px;padding:5px 18px;font-size:17px;font-weight:800;margin-top:12px;background:#0a133088}
+.hero .hero-cta{display:inline-flex;background:#ff7a1a;border-radius:8px;margin-top:16px;font-weight:800;font-size:17px;box-shadow:0 0 18px #ff7a1a88}
+main{margin-top:20px}
+.contact a{border-radius:10px;box-shadow:none;min-height:54px;font-weight:800}
+.contact .call{background:#16245a;border:1px solid #2d4aa3}
+.contact .fb{background:#1877f2}
+.section-title{color:#fff;font-weight:800;border-right:6px solid #ff7a1a}
+.product{background:#131f45;border:1px solid #243566;border-radius:14px;box-shadow:none}
+.product:hover{box-shadow:0 0 18px #ff7a1a55}
+.photo{background:#0c1636}
+.price{background:#ff7a1a;color:#fff;box-shadow:none}
+.details h3{color:#fff;font-weight:800}
+.details p{color:#8fa0d0}
+.buy{background:#ff7a1a;border-radius:8px;box-shadow:none;font-weight:800}
+.footer{background:#060c22;color:#8fa0d0;border-top:3px solid #ff7a1a}
+.footer b{color:#fff}
+.empty{background:#131f45;border-color:#243566;color:#8fa0d0}
+.empty b{color:#dfe6ff}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Changa:wght@600;800&display=swap" rel="stylesheet">
 </head>
 
 <body>
@@ -714,17 +745,18 @@ left:12px
 <!-- شريط الترحيب المتحرك -->
 <div class="welcome">
   <div class="welcome-track">
-    <span>✦ <strong>أهلاً وسهلاً بيكم</strong> في NILE SPORT ✦ ملابس رياضية بجودة وأناقة ✦</span>
-    <span>✦ <strong>أهلاً وسهلاً بيكم</strong> في NILE SPORT ✦ ملابس رياضية بجودة وأناقة ✦</span>
+    <span>✦ <strong>أهلاً بيك في نايل سبورت</strong> ✦ لبس رياضي لأهل البلد ✦ اطلب من الواتساب وهيوصلك ✦</span>
+    <span>✦ <strong>أهلاً بيك في نايل سبورت</strong> ✦ لبس رياضي لأهل البلد ✦ اطلب من الواتساب وهيوصلك ✦</span>
   </div>
 </div>
 
 <header class="hero">
 <div class="brandmark"><b>N</b><span>NILE SPORT</span></div>
+<div class="hello">أهلاً بيك في</div>
 <h1 id="brandLogin">NILE SPORT</h1>
 <p id="managerLogin">تحت إدارة الكابتن / محمد خليل</p>
-<div class="tagline">ملابس رياضية • جودة وأناقة</div>
-<a class="hero-cta" href="#products">تسوق الآن　↓</a>
+<div class="tagline">لبس رياضي لأهل البلد</div>
+<a class="hero-cta" href="#products">اتفرج على المنتجات ↓</a>
 </header>
 
 <main>
@@ -1191,6 +1223,7 @@ loadStoreData();
 
 </body>
 </html>
+
 
 
 
