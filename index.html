@@ -706,7 +706,38 @@ bottom:13px;
 left:12px
 }
 }
+
+/* LOOK 3: marketplace list */
+body{font-family:'Almarai',Cairo,Tahoma,sans-serif;background:#f2f4f7}
+.welcome{display:none}
+.hero{background:#12408a;border-bottom:4px solid #f47712;padding:12px 14px 12px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.hero:before,.hero:after{display:none}
+.brandmark{width:46px;height:46px;margin:0;box-shadow:none}
+.brandmark b{font-size:25px}
+.brandmark span{display:none}
+.hero h1{font-size:24px;font-family:'Almarai',Arial,sans-serif;font-weight:800;letter-spacing:2px;color:#fff}
+.hero p{display:none}
+.hero .tagline,.hero-cta{display:none}
+main{margin-top:14px}
+.contact{margin:0 0 14px;gap:8px}
+.contact a{min-height:44px;border-radius:10px;box-shadow:none;font-size:14px;font-weight:700}
+.contact .call{background:#fff;color:#12408a;border:1px solid #d6dce7}
+.contact .fb{background:#1877f2}
+.section-head{margin-bottom:10px}
+.section-title{font-size:18px;border-right-width:4px;font-weight:800}
+.products,.admin-mode .products{grid-template-columns:1fr !important;gap:10px}
+.product{display:grid;grid-template-columns:118px 1fr;border-radius:12px;border:1px solid #e3e7ee;box-shadow:none}
+.product:hover{transform:none;box-shadow:none}
+.photo{grid-column:1;grid-row:1;aspect-ratio:auto;height:100%;min-height:118px}
+.price{top:10px;left:12px;background:none;box-shadow:none;color:#f47712;font-size:17px;padding:0;font-weight:800}
+.details{grid-column:2;grid-row:1;display:flex;flex-direction:column;padding:10px 12px}
+.details h3{font-size:15px;font-weight:800;padding-left:78px;margin-bottom:3px}
+.details p{font-size:12px;min-height:0}
+.buy{margin-top:auto;border-radius:8px;padding:8px;box-shadow:none;font-weight:800;font-size:13px}
+.admin-actions{grid-column:1/-1}
+.footer{background:#fff}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
 </head>
 
 <body>
@@ -1191,6 +1222,7 @@ loadStoreData();
 
 </body>
 </html>
+
 
 
 
