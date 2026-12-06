@@ -706,7 +706,37 @@ bottom:13px;
 left:12px
 }
 }
+
+/* LOOK 9: Nile sunset */
+body{background:#fbf1da;color:#06375a;font-family:'El Messiri',Cairo,Tahoma,sans-serif}
+.welcome{background:#06375a;color:#ffe9b8;border-bottom:3px solid #ff8a1f;height:38px}
+.welcome-track span strong{color:#ffb347}
+.hero{color:#fff;background:radial-gradient(circle at 50% 100%,#ffd27a 0 46px,#ff8a1f 47px 72px,transparent 73px),radial-gradient(circle at 50% 0,transparent 12px,#fbf1da 13px) 0 100%/26px 14px repeat-x,repeating-conic-gradient(from 270deg at 50% 100%,#ffffff18 0 6deg,transparent 6deg 12deg),url("data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2244%22 height=%2244%22%3E%3Cpath d=%22M22 2 42 22 22 42 2 22Z M22 12 32 22 22 32 12 22Z%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.13%22 stroke-width=%221.5%22/%3E%3C/svg%3E"),linear-gradient(180deg,#06375a 0%,#0b6a8f 48%,#1fb5b5 82%,#7fe0d0 100%);background-size:auto,26px 14px,auto,44px 44px,auto;padding:26px 14px 88px;border-bottom:0;min-height:350px;display:flex;flex-direction:column;align-items:center}
+.hero:before,.hero:after{display:none}
+.brandmark{width:74px;height:74px;border-color:#ffd27a;box-shadow:0 0 0 5px #ffffff22,0 8px 22px #0006}
+.hero .hello{font-size:22px;font-weight:700;color:#ffd27a;line-height:1.2}
+.hero h1{font-family:'El Messiri',Arial,sans-serif;font-weight:700;font-size:clamp(44px,13vw,60px);line-height:1.05;letter-spacing:3px;color:#fff;text-shadow:0 3px 0 #06375a}
+.hero p{color:#e3f6f6;font-weight:600}
+.hero .tagline{display:inline-block;border:2px solid #ffd27a;color:#fff;border-radius:999px;padding:5px 20px;font-size:17px;font-weight:700;margin-top:12px;background:#06375a66}
+.hero .hero-cta{display:inline-flex;background:#ff8a1f;border-radius:999px;margin-top:16px;font-weight:700;font-size:17px;box-shadow:0 5px 14px #0005}
+main{margin-top:-8px}
+.contact a{border-radius:16px;box-shadow:0 5px 14px #06375a22;min-height:54px;font-weight:700}
+.contact .call{background:#06375a}
+.contact .fb{background:#fff;color:#1877f2;border:1px solid #ecd9ae}
+.section-head{justify-content:center}
+.section-title{border:0;padding:0;text-align:center;font-weight:700;color:#06375a}
+.section-title:before,.section-title:after{content:"\25C6";color:#ff8a1f;font-size:12px;margin:0 10px;vertical-align:middle}
+.product{background:#fff;border:0;border-bottom:5px solid #1fb5b5;border-radius:20px;box-shadow:0 8px 22px #06375a18}
+.product:hover{transform:none}
+.photo{background:#e6f5f3}
+.price{background:#06375a;color:#ffd27a;box-shadow:none;border-radius:12px;font-weight:700}
+.details h3{color:#06375a;font-weight:700}
+.buy{background:#ff8a1f;border-radius:999px;box-shadow:none;font-weight:700}
+.footer{background:#06375a;color:#cfe9ee;border-top:4px solid #ff8a1f}
+.footer b{color:#ffd27a}
+.empty{background:#fff;border-color:#ecd9ae}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&display=swap" rel="stylesheet">
 </head>
 
 <body>
@@ -714,17 +744,18 @@ left:12px
 <!-- شريط الترحيب المتحرك -->
 <div class="welcome">
   <div class="welcome-track">
-    <span>✦ <strong>أهلاً وسهلاً بيكم</strong> في NILE SPORT ✦ ملابس رياضية بجودة وأناقة ✦</span>
-    <span>✦ <strong>أهلاً وسهلاً بيكم</strong> في NILE SPORT ✦ ملابس رياضية بجودة وأناقة ✦</span>
+    <span>✦ <strong>أهلاً بيك في نايل سبورت</strong> ✦ لبس رياضي لأهل البلد ✦ اطلب من الواتساب وهيوصلك ✦</span>
+    <span>✦ <strong>أهلاً بيك في نايل سبورت</strong> ✦ لبس رياضي لأهل البلد ✦ اطلب من الواتساب وهيوصلك ✦</span>
   </div>
 </div>
 
 <header class="hero">
 <div class="brandmark"><b>N</b><span>NILE SPORT</span></div>
+<div class="hello">أهلاً بيك في</div>
 <h1 id="brandLogin">NILE SPORT</h1>
 <p id="managerLogin">تحت إدارة الكابتن / محمد خليل</p>
-<div class="tagline">ملابس رياضية • جودة وأناقة</div>
-<a class="hero-cta" href="#products">تسوق الآن　↓</a>
+<div class="tagline">لبس رياضي لأهل البلد</div>
+<a class="hero-cta" href="#products">اتفرج على المنتجات ↓</a>
 </header>
 
 <main>
@@ -1191,6 +1222,7 @@ loadStoreData();
 
 </body>
 </html>
+
 
 
 
