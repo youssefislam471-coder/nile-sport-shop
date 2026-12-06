@@ -4,11 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101b32">
-<title>NILE SPORT | الملابس الرياضية</title>
+<title>NILE SPORT | ملابس رياضية في القاهرة</title>
+<meta name="description" content="NILE SPORT: ملابس ومنتجات رياضية بجودة وأناقة. اطلب مباشرة عبر الواتساب.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NILE SPORT | ملابس رياضية">
+<meta property="og:description" content="ملابس ومنتجات رياضية بجودة وأناقة. اطلب مباشرة عبر الواتساب.">
+<meta property="og:url" content="https://nile-sport-shop.vercel.app/">
+<meta property="og:locale" content="ar_EG">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap" rel="stylesheet">
 
 <style>
 :root{
@@ -436,7 +442,9 @@ background:linear-gradient(110deg,#20c96b,#13ae5a)
 background:linear-gradient(110deg,#078bc7,#0879b8)
 }
 
+.contact .fb{background:linear-gradient(110deg,#1877f2,#0f5fd0)}
 .contact .ico{font-size:23px}
+.contact .fb .ico{font-family:Arial,sans-serif;font-weight:900;font-size:26px}
 
 /* عنوان المنتجات */
 .section-head{
@@ -632,17 +640,20 @@ gap:13px
 }
 
 @media(max-width:480px){
-.hero{padding:30px 14px 28px}
-.brandmark{width:84px;height:84px}
-.brandmark b{font-size:45px}
-.brandmark span{bottom:12px}
+.hero{padding:16px 14px 18px;border-bottom-width:4px}
+.brandmark{width:56px;height:56px;margin-bottom:8px;box-shadow:none}
+.brandmark b{font-size:30px}
+.brandmark span{display:none}
+.hero h1{font-size:30px}
+.hero p{margin-top:6px}
+.hero .tagline,.hero-cta{display:none}
 
 .welcome{height:44px}
 .welcome-track span{font-size:13px}
 
 .contact{
 gap:9px;
-margin:19px 0 32px
+margin:16px 0 22px
 }
 
 .contact a{
@@ -773,13 +784,11 @@ left:12px
 </section>
 
 <div class="contact">
-<a class="wa" id="whatsapp" href="https://wa.me/201009171678" target="_blank" rel="noopener">
-<span class="ico">◉</span>تواصل عبر الواتساب
-</a>
-
 <a class="call" id="call" href="tel:+201009171678">
 <span class="ico">☎</span>اتصل بنا 01009171678
 </a>
+
+<a class="fb" id="fbLink" href="https://www.facebook.com/share/1CGYUwwduE/" target="_blank" rel="noopener"><span class="ico">f</span>صفحتنا على فيسبوك</a>
 </div>
 
 <div class="section-head">
@@ -930,6 +939,10 @@ updateContact();
 render();
 }
 
+function localPhone(n){
+return n.startsWith('20')?'0'+n.slice(2):n;
+}
+
 function cleanPhone(v){
 return String(v).replace(/\D/g,'');
 }
@@ -937,10 +950,9 @@ return String(v).replace(/\D/g,'');
 /* تحديث بيانات التواصل */
 function updateContact(){
 const n=cleanPhone(phone);
-$('whatsapp').href='https://wa.me/'+n;
 $('floatWa').href='https://wa.me/'+n;
 $('call').href='tel:+'+n;
-$('call').innerHTML='<span class="ico">☎</span> اتصل بنا '+phone;
+$('call').innerHTML='<span class="ico">☎</span> اتصل بنا '+localPhone(n);
 }
 
 /* حماية النصوص */
@@ -969,7 +981,7 @@ const card=document.createElement('article');
 card.className='product'+(p.hidden?' is-hidden':'');
 
 const image=p.image
-?`<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy">`
+?`<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" width="600" height="600" loading="lazy" decoding="async">`
 :'<span class="placeholder">بدون صورة</span>';
 
 const message='مرحباً، أريد الاستفسار عن '+p.name+' وسعره '+p.price+' جنيه.';
@@ -1171,4 +1183,5 @@ loadStoreData();
 
 </body>
 </html>
+
 
