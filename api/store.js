@@ -99,7 +99,30 @@ async function readSnapshot(fresh) {
 async function writeSnapshot(data, etag) {
   const opts = { access: 'public', addRandomSuffix: false, contentType: 'application/json' };
   if (etag) { opts.ifMatch = etag; opts.allowOverwrite = true; } else { opts.allowOverwrite = false; }
-  await put(DATA_FILENAME, JSON.stringify(data), { ...opts, ...cutoff() });
+  const res = await put(DATA_FILENAME, JSON.stringify(data), { ...opts, ...cutoff() });
+  return res && res.etag ? res.etag : null;
+}
+
+// Our own last successful write (per server instance). Blob can serve the previous version for
+// a few seconds after a save, so the next save starts from what we just wrote instead of
+// re-reading a possibly stale copy. If another instance wrote in between, the ifMatch check
+// fails and the normal fresh-read retry path takes over, so this can never overwrite newer data.
+const LAST_WRITE_TTL_MS = 30000;
+let lastWrite = null;
+// Saves on the same server instance run one at a time, so overlapping requests queue up
+// instead of racing each other (each then starts from the previous one's result).
+let writeChain = Promise.resolve();
+function serialize(fn) {
+  const run = writeChain.then(fn, fn);
+  writeChain = run.catch(() => {});
+  return run;
+}
+function rememberWrite(data, etag) {
+  lastWrite = etag ? { data: JSON.parse(JSON.stringify(data)), etag, at: Date.now() } : null;
+}
+function recentWrite() {
+  if (!lastWrite || Date.now() - lastWrite.at > LAST_WRITE_TTL_MS) { lastWrite = null; return null; }
+  return { data: JSON.parse(JSON.stringify(lastWrite.data)), etag: lastWrite.etag };
 }
 
 function isConflict(err) {
@@ -263,11 +286,12 @@ export default async function handler(req, res) {
       return { ok: true, extra };
     };
 
+    return await serialize(async () => {
     const startedAt = Date.now();
     for (let attempt = 0; attempt < MAX_WRITE_ATTEMPTS; attempt++) {
       if (attempt > 0 && Date.now() - startedAt > WRITE_BUDGET_MS) break;
       if (RETRY_DELAYS_MS[attempt]) await sleep(RETRY_DELAYS_MS[attempt]);
-      const snap = await readSnapshot(true);
+      const snap = (attempt === 0 && recentWrite()) || await readSnapshot(true);
       const result = apply(snap.data);
       if (!result.ok) {
         // A "not found" can come from a stale read right after a save, so confirm it with
@@ -276,9 +300,11 @@ export default async function handler(req, res) {
         return res.status(result.status).json({ error: result.error });
       }
       try {
-        await writeSnapshot(snap.data, snap.etag);
+        const newEtag = await writeSnapshot(snap.data, snap.etag);
+        rememberWrite(snap.data, newEtag);
         return res.status(200).json({ ok: true, data: snap.data, ...result.extra });
       } catch (err) {
+        lastWrite = null;
         if (!isConflict(err)) throw err;
         // Someone else saved first. Their data is untouched; re-read and re-apply.
       }
@@ -288,7 +314,9 @@ export default async function handler(req, res) {
       error: 'اتغيّرت البيانات من جهاز تاني. حدّثنا الصفحة، جرّب تاني',
       data: latest.data,
     });
+    });
   } catch (err) {
     return res.status(500).json({ error: 'حدث خطأ في السيرفر' });
   }
 }
+
