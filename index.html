@@ -706,7 +706,34 @@ bottom:13px;
 left:12px
 }
 }
+
+/* LOOK 7: football pitch */
+body{background:#f2f6ec;color:#12301d}
+.welcome{background:#0b4d27;color:#fff;border-bottom:3px solid #fff;height:38px}
+.welcome-track span strong{color:#ffd23f}
+.hero{color:#fff;background-color:#0e7a3b;background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 390 360%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.38%22 stroke-width=%223%22%3E%3Crect x=%2212%22 y=%2212%22 width=%22366%22 height=%22336%22/%3E%3Cline x1=%2212%22 y1=%22180%22 x2=%22378%22 y2=%22180%22/%3E%3Ccircle cx=%22195%22 cy=%22180%22 r=%2248%22/%3E%3Crect x=%2295%22 y=%2212%22 width=%22200%22 height=%2262%22/%3E%3Crect x=%2295%22 y=%22286%22 width=%22200%22 height=%2262%22/%3E%3Crect x=%22145%22 y=%2212%22 width=%22100%22 height=%2226%22/%3E%3Crect x=%22145%22 y=%22322%22 width=%22100%22 height=%2226%22/%3E%3C/g%3E%3Ccircle cx=%22195%22 cy=%22180%22 r=%225%22 fill=%22%23fff%22 fill-opacity=%22.45%22/%3E%3C/svg%3E"),repeating-linear-gradient(90deg,#118a43 0 46px,#0d7138 46px 92px);background-size:cover,auto;background-position:center;padding:26px 14px 34px;border-bottom:6px solid #fff;min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hero:before,.hero:after{display:none}
+.brandmark{width:74px;height:74px;border-color:#fff;box-shadow:0 0 0 5px #ffffff30,0 10px 24px #0007;margin-bottom:6px}
+.brandmark b{font-size:40px}
+.hero .hello{font-family:'Lalezar',Cairo,sans-serif;font-size:26px;color:#ffd23f;line-height:1.2;text-shadow:2px 2px 0 #0b4d27}
+.hero h1{font-family:'Lalezar',Arial,sans-serif;font-weight:400;font-size:clamp(46px,14vw,66px);line-height:1.05;letter-spacing:2px;color:#fff;text-shadow:3px 3px 0 #0b4d27}
+.hero p{color:#e6f6ea;font-weight:700;margin-top:2px}
+.hero .tagline{display:inline-block;background:#fff;color:#0b4d27;border:0;border-radius:6px;font-family:'Lalezar',Cairo,sans-serif;font-size:19px;padding:5px 18px;margin-top:12px;transform:rotate(-2deg);box-shadow:3px 3px 0 #f47712}
+.hero .hero-cta{display:inline-flex;background:#f47712;border-radius:999px;margin-top:18px;font-family:'Lalezar',Cairo,sans-serif;font-weight:400;font-size:19px;padding:10px 30px;box-shadow:0 5px 0 #b34e00}
+.contact a{border-radius:12px;box-shadow:none;min-height:54px;font-weight:800}
+.contact .call{background:#0b4d27}
+.contact .fb{background:#1877f2}
+.section-title{border:0;padding:0;font-family:'Lalezar',Cairo,sans-serif;font-weight:400;font-size:30px;color:#0b4d27}
+.section-title:before{content:"\26BD";margin-left:8px;font-size:24px}
+.product{background:#fff;border:0;border-top:5px solid #0e7a3b;border-radius:14px;box-shadow:0 8px 20px #0b4d2718}
+.photo{background:#e8f0e2}
+.price{background:#ffd23f;color:#0b4d27;box-shadow:none;border-radius:8px;font-weight:900}
+.details h3{color:#12301d}
+.buy{background:#f47712;border-radius:10px;box-shadow:0 3px 0 #b34e00}
+.footer{background:#0b4d27;color:#cfe8d6;border-top:4px solid #fff}
+.footer b{color:#ffd23f}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap" rel="stylesheet">
 </head>
 
 <body>
@@ -714,17 +741,18 @@ left:12px
 <!-- شريط الترحيب المتحرك -->
 <div class="welcome">
   <div class="welcome-track">
-    <span>✦ <strong>أهلاً وسهلاً بيكم</strong> في NILE SPORT ✦ ملابس رياضية بجودة وأناقة ✦</span>
-    <span>✦ <strong>أهلاً وسهلاً بيكم</strong> في NILE SPORT ✦ ملابس رياضية بجودة وأناقة ✦</span>
+    <span>✦ <strong>أهلاً بيك في نايل سبورت</strong> ✦ لبس رياضي لأهل البلد ✦ اطلب من الواتساب وهيوصلك ✦</span>
+    <span>✦ <strong>أهلاً بيك في نايل سبورت</strong> ✦ لبس رياضي لأهل البلد ✦ اطلب من الواتساب وهيوصلك ✦</span>
   </div>
 </div>
 
 <header class="hero">
 <div class="brandmark"><b>N</b><span>NILE SPORT</span></div>
+<div class="hello">أهلاً بيك في</div>
 <h1 id="brandLogin">NILE SPORT</h1>
 <p id="managerLogin">تحت إدارة الكابتن / محمد خليل</p>
-<div class="tagline">ملابس رياضية • جودة وأناقة</div>
-<a class="hero-cta" href="#products">تسوق الآن　↓</a>
+<div class="tagline">لبس رياضي لأهل البلد</div>
+<a class="hero-cta" href="#products">اتفرج على المنتجات ↓</a>
 </header>
 
 <main>
@@ -1191,6 +1219,7 @@ loadStoreData();
 
 </body>
 </html>
+
 
 
 
