@@ -1032,7 +1032,7 @@ const bars=v.days.map(d=>'<i class="vs-bar" style="height:'+Math.max(3,Math.roun
 const dev=v.devices||{};
 const devTotal=((dev.mobile||0)+(dev.desktop||0)+(dev.tablet||0))||1;
 const pct=n=>Math.round((n||0)/devTotal*100);
-const countries=(v.countries||[]).slice(0,5).map(c=>'<div class="vs-item"><span>'+visitCountry(c[0])+'</span><b>'+visitNum(c[1])+'</b></div>').join('')||'<div class="vs-item"><span>لسه مفيش زيارات</span><b>٠</b></div>';
+const countries=(v.countries||[]).slice(0,5).map(c=>'<div class="vs-item"><span>'+visitCountry(c[0])+'</span><b>'+visitNum(c[1])+'</b></div>').join('')||'<div class="vs-item"><span>لسه مفيش زيارات</span><b>0</b></div>';
 const cities=(v.cities||[]).slice(0,4).map(c=>'<div class="vs-item"><span>'+c[0]+'</span><b>'+visitNum(c[1])+'</b></div>').join('');
 const recent=(v.recent||[]).slice(0,5).map(r=>'<div class="vs-item"><span>'+visitTime(r.t)+' · '+(r.ci||visitCountry(r.c))+'</span><em>'+visitDevice(r.d)+'</em></div>').join('');
 box.innerHTML=
