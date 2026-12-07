@@ -182,6 +182,12 @@ export default async function handler(req, res) {
   const isAdmin = tokenValid(req.headers['x-admin-token'], secret);
 
   if (req.method === 'POST') {
+    // تصفير العدّاد من لوحة الإدارة (?reset=1) - للأدمن بس
+    if (isAdmin && req.query && String(req.query.reset) === '1') {
+      try { await writeSnapshot(normalize(emptyData()), null); } catch (e) { /* مش مشكلة */ }
+      res.status(204).end();
+      return;
+    }
     // صاحب المحل وهو داخل بحسابه مش بنعدّه زائر
     if (!isAdmin) {
       try { await recordVisit(req, req.body); } catch (e) { /* العدّاد مايوقفش الموقع أبداً */ }
