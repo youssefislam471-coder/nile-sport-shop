@@ -27,6 +27,53 @@ const IMAGE_UPLOAD_TIMEOUT_MS = 25000;
 const WRITE_BUDGET_MS = 15000;
 const cutoff = (ms = BLOB_CALL_TIMEOUT_MS) => ({ abortSignal: AbortSignal.timeout(ms) });
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+// The admin password can be changed from the panel. When it has been changed, the hash in the
+// data file replaces ADMIN_PASSWORD as the password and as the token signing key.
+const PW_SALT_FIELD = 'adminPasswordSalt';
+const PW_HASH_FIELD = 'adminPasswordHash';
+const SECRET_CACHE_MS = 30000;
+const MIN_PASSWORD = 6;
+const MAX_PASSWORD = 100;
+
+function hashPassword(password, salt) {
+  return crypto.scryptSync(String(password), String(salt), 32).toString('hex');
+}
+
+function newSalt() {
+  return crypto.randomBytes(16).toString('hex');
+}
+
+// The password fields live in the same file as the products, so they never leave the server.
+function stripSecrets(data) {
+  if (!data || typeof data !== 'object') return data;
+  const out = { ...data };
+  delete out[PW_SALT_FIELD];
+  delete out[PW_HASH_FIELD];
+  return out;
+}
+
+function secretFromData(data) {
+  if (data && data[PW_HASH_FIELD] && data[PW_SALT_FIELD]) {
+    const hash = String(data[PW_HASH_FIELD]);
+    return { secret: hash, salt: String(data[PW_SALT_FIELD]), hash };
+  }
+  return { secret: process.env.ADMIN_PASSWORD || '', salt: null, hash: null };
+}
+
+let secretCache = null;
+async function currentSecret() {
+  if (secretCache && Date.now() - secretCache.at < SECRET_CACHE_MS) return secretCache;
+  let data = null;
+  try { ({ data } = await readSnapshot(true)); } catch (e) { /* keep the env password */ }
+  secretCache = { ...secretFromData(data), at: Date.now() };
+  return secretCache;
+}
+
+function passwordMatches(info, password) {
+  if (typeof password !== 'string' || !password) return false;
+  if (info.hash) return safeEqual(hashPassword(password, info.salt), info.hash);
+  return !!info.secret && safeEqual(password, info.secret);
+}
 
 // Best effort only: this memory lives per server instance and resets on cold start.
 const failures = new Map();
@@ -171,9 +218,7 @@ function findIndex(data, id) {
 }
 
 export default async function handler(req, res) {
-  const secret = process.env.ADMIN_PASSWORD;
   const token = req.headers['x-admin-token'];
-  const isAdmin = tokenValid(token, secret);
 
   if (req.method === 'GET') {
     res.setHeader('Cache-Control', 'no-store');
@@ -186,13 +231,15 @@ export default async function handler(req, res) {
         // Safety net for the public shop: if the new read path fails, fall back to the old one.
         try {
           ({ data } = await readSnapshot(false));
-          return res.status(200).json(isAdmin ? { ...data, admin: true } : publicView(data));
+          const fallbackAdmin = tokenValid(token, secretFromData(data).secret);
+          return res.status(200).json(fallbackAdmin ? { ...stripSecrets(data), admin: true } : stripSecrets(publicView(data)));
         } catch (e2) { /* fall through to the list-based read */ }
         const { blobs } = await list({ prefix: DATA_FILENAME, ...cutoff() });
         const latest = blobs.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt))[0];
         data = normalizeData(latest ? await (await fetch(latest.url, { cache: 'no-store', signal: AbortSignal.timeout(BLOB_CALL_TIMEOUT_MS) })).json() : null);
       }
-      return res.status(200).json(isAdmin ? { ...data, admin: true } : publicView(data));
+      const isAdmin = tokenValid(token, secretFromData(data).secret);
+      return res.status(200).json(isAdmin ? { ...stripSecrets(data), admin: true } : stripSecrets(publicView(data)));
     } catch (err) {
       return res.status(500).json({ error: 'فشل تحميل البيانات' });
     }
@@ -209,16 +256,18 @@ export default async function handler(req, res) {
     if (isLocked(key)) {
       return res.status(429).json({ error: 'محاولات كتيرة. جرّب بعد شوية' });
     }
-    if (!secret || typeof password !== 'string' || !safeEqual(password, secret)) {
+    const info = await currentSecret();
+    if (!info.secret || !passwordMatches(info, password)) {
       recordFailure(key);
       await new Promise((r) => setTimeout(r, 600));
       return res.status(401).json({ error: 'الرقم السري غير صحيح' });
     }
     failures.delete(key);
-    return res.status(200).json({ ok: true, token: makeToken(secret) });
+    return res.status(200).json({ ok: true, token: makeToken(info.secret) });
   }
 
-  if (!isAdmin) {
+  const adminInfo = await currentSecret();
+  if (!tokenValid(token, adminInfo.secret)) {
     return res.status(401).json({ error: 'سجّل الدخول من جديد' });
   }
 
@@ -233,6 +282,23 @@ export default async function handler(req, res) {
       if (image.error) return res.status(400).json({ error: image.error });
     }
     const newId = `${Date.now()}${Math.floor(Math.random() * 1000)}`;
+
+    // The password change is checked once, before the (retryable) write.
+    let newPassword = null;
+    if (action === 'changePassword') {
+      const next = typeof payload?.next === 'string' ? payload.next : '';
+      if (!passwordMatches(adminInfo, payload?.current)) {
+        return res.status(400).json({ error: 'الرقم السري الحالي غير صحيح' });
+      }
+      if (next.length < MIN_PASSWORD) {
+        return res.status(400).json({ error: 'الرقم السري الجديد لازم 6 حروف على الأقل' });
+      }
+      if (next.length > MAX_PASSWORD) {
+        return res.status(400).json({ error: 'الرقم السري الجديد طويل أوي' });
+      }
+      const salt = newSalt();
+      newPassword = { salt, hash: hashPassword(next, salt) };
+    }
 
     // Applies the action to a fresh copy of the data. Returns null on success,
     // or { status, error } when the action cannot be applied. Every action is keyed
@@ -276,6 +342,29 @@ export default async function handler(req, res) {
         if (j >= 0 && j < data.products.length && j !== i) {
           [data.products[i], data.products[j]] = [data.products[j], data.products[i]];
         }
+      } else if (action === 'restoreAll') {
+        const items = Array.isArray(payload?.products) ? payload.products : null;
+        if (!items) return fail(400, 'ملف النسخة غير صحيح');
+        if (items.length > 500) return fail(400, 'عدد المنتجات في الملف كبير');
+        const restored = [];
+        for (let k = 0; k < items.length; k++) {
+          const p = items[k] || {};
+          const f = validateFields(p);
+          if (f.error) return fail(400, `فيه منتج في الملف ناقص: ${f.error}`);
+          const img = typeof p.image === 'string' && /^https:\/\//.test(p.image) ? p.image : '';
+          restored.push({
+            id: p.id ? String(p.id) : `${newId}r${k}`,
+            name: f.name,
+            price: f.price,
+            desc: f.desc,
+            image: img,
+            hidden: !!p.hidden,
+          });
+        }
+        data.products = restored;
+      } else if (action === 'changePassword') {
+        data[PW_SALT_FIELD] = newPassword.salt;
+        data[PW_HASH_FIELD] = newPassword.hash;
       } else if (action === 'updatePhone') {
         const digits = String(payload?.phone ?? '').replace(/\D/g, '');
         if (digits.length < 10 || digits.length > 15) return fail(400, 'رقم الواتساب غير صحيح');
@@ -302,7 +391,13 @@ export default async function handler(req, res) {
       try {
         const newEtag = await writeSnapshot(snap.data, snap.etag);
         rememberWrite(snap.data, newEtag);
-        return res.status(200).json({ ok: true, data: snap.data, ...result.extra });
+        const body = { ok: true, data: stripSecrets(snap.data), ...result.extra };
+        if (newPassword) {
+          // The token is signed with the new password, so this browser stays logged in.
+          secretCache = { secret: newPassword.hash, salt: newPassword.salt, hash: newPassword.hash, at: Date.now() };
+          body.token = makeToken(newPassword.hash);
+        }
+        return res.status(200).json(body);
       } catch (err) {
         lastWrite = null;
         if (!isConflict(err)) throw err;
@@ -312,7 +407,7 @@ export default async function handler(req, res) {
     const latest = await readSnapshot(true);
     return res.status(409).json({
       error: 'اتغيّرت البيانات من جهاز تاني. حدّثنا الصفحة، جرّب تاني',
-      data: latest.data,
+      data: stripSecrets(latest.data),
     });
     });
   } catch (err) {
