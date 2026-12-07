@@ -45,22 +45,37 @@ function normalize(raw) {
   };
 }
 
-async function readData() {
+// قراءة الملف مع الـ ETag بتاعه: الكتابة بتتم بشرط إن الملف لسه بنفس النسخة،
+// عشان زيارتين في نفس اللحظة ما يضيعوا بعض. Blob ممكن يرجّع نسخة قديمة ثواني بعد الكتابة،
+// فالمحاولة اللي بتفشل بتعيد القراءة من الأصل وتكتب تاني.
+async function readSnapshot() {
   try {
     const r = await get(FILE, { access: 'public', useCache: false, ...cutoff() });
-    if (!r || r.statusCode !== 200) return emptyData();
+    if (!r || r.statusCode !== 200) return { data: emptyData(), etag: null };
     const text = await new Response(r.stream).text();
-    return normalize(JSON.parse(text));
+    return { data: normalize(JSON.parse(text)), etag: r.blob.etag };
   } catch (e) {
-    return emptyData();
+    return { data: emptyData(), etag: null };
   }
 }
 
-async function writeData(data) {
-  await put(FILE, JSON.stringify(data), {
-    access: 'public', addRandomSuffix: false, contentType: 'application/json',
-    allowOverwrite: true, ...cutoff(),
-  });
+async function writeSnapshot(data, etag) {
+  const opts = { access: 'public', addRandomSuffix: false, contentType: 'application/json' };
+  if (etag) { opts.ifMatch = etag; opts.allowOverwrite = true; }
+  const res = await put(FILE, JSON.stringify(data), { ...opts, ...cutoff() });
+  return res && res.etag ? res.etag : null;
+}
+
+function isConflict(err) {
+  return /precondition|already exists|conflict/i.test(String(err && err.message));
+}
+
+// آخر كتابة ناجحة على نفس نسخة السيرفر، عشان الزيارات المتتابعة تبدأ من أحدث رقم بدل نسخة قديمة.
+const LAST_TTL_MS = 20000;
+let lastWrite = null;
+function recentWrite() {
+  if (!lastWrite || Date.now() - lastWrite.at > LAST_TTL_MS) { lastWrite = null; return null; }
+  return { data: JSON.parse(JSON.stringify(lastWrite.data)), etag: lastWrite.etag };
 }
 
 const dayKey = (d) => d.toISOString().slice(0, 10);
@@ -95,9 +110,12 @@ async function recordVisit(req, body) {
   const city = decodeCity(req.headers['x-vercel-ip-city']);
   const device = deviceOf(req, body);
 
-  // الزيارات قليلة، فقراءة ثم كتابة مع محاولة تانية كفاية. لو حصل تعارض نعيد المحاولة مرة.
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const data = await readData();
+  // الزيارات قليلة، فقراءة ثم كتابة بشرط الـ ETag، ومع كل تعارض بنعيد القراءة ونكتب تاني.
+  const delays = [0, 200, 500, 1000, 1800];
+  for (let attempt = 0; attempt < delays.length; attempt++) {
+    if (delays[attempt]) await sleep(delays[attempt]);
+    const snap = (attempt === 0 && recentWrite()) || await readSnapshot();
+    const data = snap.data;
     data.total = (Number(data.total) || 0) + 1;
     data.days[day] = (Number(data.days[day]) || 0) + 1;
     data.countries[country] = (Number(data.countries[country]) || 0) + 1;
@@ -110,11 +128,12 @@ async function recordVisit(req, body) {
     const keys = Object.keys(data.days).sort();
     while (keys.length > MAX_DAYS) delete data.days[keys.shift()];
     try {
-      await writeData(data);
+      const etag = await writeSnapshot(data, snap.etag);
+      lastWrite = { data: JSON.parse(JSON.stringify(data)), etag, at: Date.now() };
       return;
     } catch (e) {
-      if (attempt === 2) throw e;
-      await sleep(120 * (attempt + 1));
+      lastWrite = null;
+      if (!isConflict(e) || attempt === delays.length - 1) throw e;
     }
   }
 }
@@ -164,8 +183,8 @@ export default async function handler(req, res) {
       return;
     }
     try {
-      const data = await readData();
-      res.status(200).json(buildView(data));
+      const snap = await readSnapshot();
+      res.status(200).json(buildView(snap.data));
     } catch (e) {
       res.status(500).json({ error: 'تعذر تحميل الإحصائيات' });
     }
