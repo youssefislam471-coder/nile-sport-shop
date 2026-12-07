@@ -212,6 +212,23 @@ button{font-family:inherit}
 .save:hover{background:rgba(20,160,95,.26)}
 .admin-hidden{display:none!important}
 
+/* ===== إحصائيات الزوار ===== */
+.visit-stats{display:grid;gap:12px}
+.vs-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vs-card{background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 6px;text-align:center}
+.vs-card b{display:block;font-family:var(--font-head);font-weight:700;font-size:19px;color:#fff;line-height:1.25}
+.vs-card span{display:block;margin-top:2px;font-size:10.5px;color:rgba(232,241,236,.55)}
+.vs-chart{display:flex;align-items:flex-end;gap:4px;height:66px;padding:8px 8px 6px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08)}
+.vs-bar{flex:1 1 0;min-height:3px;border-radius:3px 3px 2px 2px;background:linear-gradient(180deg,#2ED573,#0E7A4B)}
+.vs-cap{display:flex;justify-content:space-between;font-size:10.5px;color:rgba(232,241,236,.45);margin-top:5px}
+.vs-title{font-size:12px;font-weight:700;color:rgba(232,241,236,.7);margin:0 0 6px}
+.vs-list{display:grid;gap:6px}
+.vs-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12.5px;color:#E8F1EC}
+.vs-item b{color:#9BE7C0;font-weight:700;font-size:12.5px}
+.vs-item em{font-style:normal;color:rgba(232,241,236,.5);font-size:11px}
+.vs-devices{display:flex;gap:6px;flex-wrap:wrap}
+.vs-chip{font-size:11.5px;padding:6px 11px;border-radius:999px;background:rgba(20,160,95,.16);border:1px solid rgba(46,213,115,.35);color:#9BE7C0;font-weight:600}
+
 /* ===== الفوتر ===== */
 .footer{margin-top:clamp(20px,4vw,40px);background:radial-gradient(120% 140% at 80% 0%,#123A2B 0%,#0A1512 60%);color:rgba(255,255,255,.7);padding:clamp(34px,6vw,54px) clamp(18px,5vw,40px) 26px}
 .foot-inner{max-width:var(--maxw);margin:0 auto;display:flex;flex-wrap:wrap;gap:22px;justify-content:space-between;align-items:center;padding-bottom:22px;border-bottom:1px solid rgba(255,255,255,.1)}
@@ -449,6 +466,13 @@ html{scroll-behavior:auto}
 <input id="phone" class="phone-input" inputmode="tel" placeholder="201009171678">
 <button class="save" id="savePhone" type="button">✓ حفظ الرقم للجميع</button>
 </div>
+
+<div class="panel">
+<h3><span>👀</span> زوار الموقع</h3>
+<p class="hint" style="margin:-6px 0 12px">عدد الزيارات، ومنين، ومن موبايل ولا كمبيوتر، وآخر الزيارات. مفيش أسماء ولا أرقام.</p>
+<div class="visit-stats" id="visitStats"><span class="hint">جارٍ التحميل…</span></div>
+<button class="save" id="refreshVisits" type="button">↻ تحديث الأرقام</button>
+</div>
 </div>
 </section>
 
@@ -551,6 +575,7 @@ $('admin').classList.add('admin-open');
 $('adminContent').classList.remove('admin-hidden');
 document.body.classList.add('admin-mode');
 $('modeBtn').textContent='🔒 تسجيل الخروج';
+loadVisits();
 }
 
 function logout(){
@@ -988,12 +1013,66 @@ io.observe(el);
 }
 })();
 
+/* إحصائيات الزوار */
+const VISIT_COUNTRIES={EG:'مصر',SA:'السعودية',AE:'الإمارات',KW:'الكويت',QA:'قطر',BH:'البحرين',OM:'عُمان',JO:'الأردن',LB:'لبنان',SY:'سوريا',IQ:'العراق',PS:'فلسطين',SD:'السودان',LY:'ليبيا',MA:'المغرب',DZ:'الجزائر',TN:'تونس',TR:'تركيا',US:'أمريكا',GB:'بريطانيا',DE:'ألمانيا',FR:'فرنسا',NL:'هولندا',CA:'كندا',IT:'إيطاليا',ES:'إسبانيا',IN:'الهند',PK:'باكستان',PH:'الفلبين',YE:'اليمن','??':'غير معروف'};
+const visitCountry=c=>VISIT_COUNTRIES[c]||c;
+const visitDevice=d=>d==='mobile'?'موبايل':d==='tablet'?'تابلت':'كمبيوتر';
+const visitTime=iso=>{try{return new Date(iso).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}};
+const visitNum=n=>Number(n||0).toLocaleString('ar-EG');
+async function loadVisits(){
+const box=$('visitStats');
+if(!box)return;
+box.innerHTML='<span class="hint">جارٍ التحميل…</span>';
+try{
+const res=await fetch('/api/visit',{headers:token?{'x-admin-token':token}:{}});
+if(!res.ok)throw new Error('failed');
+const v=await res.json();
+const max=Math.max(1,...v.days.map(d=>d.n));
+const bars=v.days.map(d=>'<i class="vs-bar" style="height:'+Math.max(3,Math.round(d.n/max*100))+'%" title="'+d.d+' · '+d.n+'"></i>').join('');
+const dev=v.devices||{};
+const devTotal=((dev.mobile||0)+(dev.desktop||0)+(dev.tablet||0))||1;
+const pct=n=>Math.round((n||0)/devTotal*100);
+const countries=(v.countries||[]).slice(0,5).map(c=>'<div class="vs-item"><span>'+visitCountry(c[0])+'</span><b>'+visitNum(c[1])+'</b></div>').join('')||'<div class="vs-item"><span>لسه مفيش زيارات</span><b>٠</b></div>';
+const cities=(v.cities||[]).slice(0,4).map(c=>'<div class="vs-item"><span>'+c[0]+'</span><b>'+visitNum(c[1])+'</b></div>').join('');
+const recent=(v.recent||[]).slice(0,5).map(r=>'<div class="vs-item"><span>'+visitTime(r.t)+' · '+(r.ci||visitCountry(r.c))+'</span><em>'+visitDevice(r.d)+'</em></div>').join('');
+box.innerHTML=
+'<div class="vs-row">'
++'<div class="vs-card"><b>'+visitNum(v.total)+'</b><span>زيارة كلها</span></div>'
++'<div class="vs-card"><b>'+visitNum(v.today)+'</b><span>النهاردة</span></div>'
++'<div class="vs-card"><b>'+visitNum(v.last7)+'</b><span>آخر 7 أيام</span></div>'
++'</div>'
++'<div><div class="vs-title">آخر 14 يوم</div><div class="vs-chart">'+bars+'</div><div class="vs-cap"><span>'+(v.days[0]?v.days[0].d.slice(5):'')+'</span><span>النهاردة</span></div></div>'
++'<div><div class="vs-title">منين</div><div class="vs-list">'+countries+'</div></div>'
++(cities?'<div><div class="vs-title">المدن</div><div class="vs-list">'+cities+'</div></div>':'')
++'<div><div class="vs-title">الأجهزة</div><div class="vs-devices"><span class="vs-chip">موبايل '+pct(dev.mobile)+'%</span><span class="vs-chip">كمبيوتر '+pct(dev.desktop)+'%</span><span class="vs-chip">تابلت '+pct(dev.tablet)+'%</span></div></div>'
++'<div><div class="vs-title">آخر الزيارات</div><div class="vs-list">'+(recent||'<div class="vs-item"><span>لسه مفيش زيارات</span><em></em></div>')+'</div></div>';
+}catch(e){
+box.innerHTML='<span class="hint">تعذر تحميل الأرقام. جرّب تحديث الصفحة.</span>';
+}
+}
+if($('refreshVisits'))$('refreshVisits').addEventListener('click',loadVisits);
+
 /* تشغيل الموقع */
 loadStoreData();
 
 </script>
 
+<script>
+/* عدّاد زيارات خفيف: بيتبعت بعد تحميل الصفحة ومايأثرش على سرعتها */
+(function(){try{
+if(sessionStorage.getItem('nileToken'))return;
+var d=window.matchMedia('(max-width:640px)').matches?'mobile':(window.matchMedia('(max-width:1024px)').matches?'tablet':'desktop');
+var payload=JSON.stringify({d:d});
+function send(){try{
+if(navigator.sendBeacon){navigator.sendBeacon('/api/visit',new Blob([payload],{type:'application/json'}));return;}
+fetch('/api/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,keepalive:true}).catch(function(){});
+}catch(e){}}
+function later(){setTimeout(send,1200);}
+if(document.readyState==='complete')later();else window.addEventListener('load',later);
+}catch(e){}})();
+</script>
 </body>
 </html>
+
 
 
