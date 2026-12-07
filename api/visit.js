@@ -163,6 +163,7 @@ function buildView(data) {
     .sort((a, b) => b[1] - a[1])
     .slice(0, n);
   return {
+    v: 6,
     total: Number(data.total) || 0,
     today: Number(data.days[dayKey(now)]) || 0,
     last7: days.slice(-7).reduce((s, x) => s + x.n, 0),
@@ -185,11 +186,13 @@ export default async function handler(req, res) {
     // تصفير العدّاد من لوحة الإدارة - للأدمن بس (action: reset في الجسم أو ?reset=1)
     let bodyIn = req.body;
     if (typeof bodyIn === 'string') { try { bodyIn = JSON.parse(bodyIn); } catch (e) { bodyIn = null; } }
-    const wantsReset = (bodyIn && bodyIn.action === 'reset')
+    const wantsReset = String(req.headers['x-admin-reset'] || '') === '1'
+      || (bodyIn && bodyIn.action === 'reset')
       || (req.query && String(req.query.reset) === '1');
     if (isAdmin && wantsReset) {
-      try { await writeSnapshot(normalize(emptyData()), null); } catch (e) { /* مش مشكلة */ }
-      res.status(204).end();
+      let okReset = false;
+      try { await writeSnapshot(normalize(emptyData()), null); okReset = true; lastErr = null; } catch (e) { lastErr = 'reset: ' + String((e && e.message) || e); }
+      res.status(200).json({ reset: okReset });
       return;
     }
     // صاحب المحل وهو داخل بحسابه مش بنعدّه زائر
