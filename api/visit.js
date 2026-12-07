@@ -182,8 +182,12 @@ export default async function handler(req, res) {
   const isAdmin = tokenValid(req.headers['x-admin-token'], secret);
 
   if (req.method === 'POST') {
-    // تصفير العدّاد من لوحة الإدارة (?reset=1) - للأدمن بس
-    if (isAdmin && req.query && String(req.query.reset) === '1') {
+    // تصفير العدّاد من لوحة الإدارة - للأدمن بس (action: reset في الجسم أو ?reset=1)
+    let bodyIn = req.body;
+    if (typeof bodyIn === 'string') { try { bodyIn = JSON.parse(bodyIn); } catch (e) { bodyIn = null; } }
+    const wantsReset = (bodyIn && bodyIn.action === 'reset')
+      || (req.query && String(req.query.reset) === '1');
+    if (isAdmin && wantsReset) {
       try { await writeSnapshot(normalize(emptyData()), null); } catch (e) { /* مش مشكلة */ }
       res.status(204).end();
       return;
