@@ -72,6 +72,7 @@ function isConflict(err) {
 
 // آخر كتابة ناجحة على نفس نسخة السيرفر، عشان الزيارات المتتابعة تبدأ من أحدث رقم بدل نسخة قديمة.
 const LAST_TTL_MS = 20000;
+let lastErr = null;
 let lastWrite = null;
 function recentWrite() {
   if (!lastWrite || Date.now() - lastWrite.at > LAST_TTL_MS) { lastWrite = null; return null; }
@@ -133,7 +134,19 @@ async function recordVisit(req, body) {
       return;
     } catch (e) {
       lastWrite = null;
-      if (!isConflict(e) || attempt === delays.length - 1) throw e;
+      lastErr = String((e && e.message) || e);
+      if (attempt === delays.length - 1) throw e;
+      if (!isConflict(e)) {
+        // لو الشرط (ifMatch) مش مدعوم، نكتب كتابة عادية بدل ما الزيارة تضيع
+        try {
+          const etag = await writeSnapshot(data, null);
+          lastWrite = { data: JSON.parse(JSON.stringify(data)), etag, at: Date.now() };
+          return;
+        } catch (e2) {
+          lastErr = String((e2 && e2.message) || e2);
+          throw e2;
+        }
+      }
     }
   }
 }
@@ -184,7 +197,9 @@ export default async function handler(req, res) {
     }
     try {
       const snap = await readSnapshot();
-      res.status(200).json(buildView(snap.data));
+      const view = buildView(snap.data);
+      if (lastErr) view.lastError = lastErr;
+      res.status(200).json(view);
     } catch (e) {
       res.status(500).json({ error: 'تعذر تحميل الإحصائيات' });
     }
