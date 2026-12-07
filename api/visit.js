@@ -60,8 +60,8 @@ async function readSnapshot() {
 }
 
 async function writeSnapshot(data, etag) {
-  const opts = { access: 'public', addRandomSuffix: false, contentType: 'application/json' };
-  if (etag) { opts.ifMatch = etag; opts.allowOverwrite = true; }
+  const opts = { access: 'public', addRandomSuffix: false, contentType: 'application/json', allowOverwrite: true };
+  if (etag) opts.ifMatch = etag;
   const res = await put(FILE, JSON.stringify(data), { ...opts, ...cutoff() });
   return res && res.etag ? res.etag : null;
 }
