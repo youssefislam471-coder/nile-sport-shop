@@ -1017,8 +1017,8 @@ io.observe(el);
 const VISIT_COUNTRIES={EG:'مصر',SA:'السعودية',AE:'الإمارات',KW:'الكويت',QA:'قطر',BH:'البحرين',OM:'عُمان',JO:'الأردن',LB:'لبنان',SY:'سوريا',IQ:'العراق',PS:'فلسطين',SD:'السودان',LY:'ليبيا',MA:'المغرب',DZ:'الجزائر',TN:'تونس',TR:'تركيا',US:'أمريكا',GB:'بريطانيا',DE:'ألمانيا',FR:'فرنسا',NL:'هولندا',CA:'كندا',IT:'إيطاليا',ES:'إسبانيا',IN:'الهند',PK:'باكستان',PH:'الفلبين',YE:'اليمن','??':'غير معروف'};
 const visitCountry=c=>VISIT_COUNTRIES[c]||c;
 const visitDevice=d=>d==='mobile'?'موبايل':d==='tablet'?'تابلت':'كمبيوتر';
-const visitTime=iso=>{try{return new Date(iso).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}};
-const visitNum=n=>Number(n||0).toLocaleString('ar-EG');
+const visitTime=iso=>{try{return new Date(iso).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}};
+const visitNum=n=>Number(n||0).toLocaleString('ar-EG-u-nu-latn');
 async function loadVisits(){
 const box=$('visitStats');
 if(!box)return;
